@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: Copyright The Zephyr Project Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+if CONFIG_BOARD_CEDAR_SWITCH_3IN4OUT_POWER_REV3_STM32U585XX_EXT_FLASH_APP
+
+choice BOOTLOADER
+	default BOOTLOADER_MCUBOOT
+endchoice
+
+choice BOOT_SIGNATURE_TYPE
+	default BOOT_SIGNATURE_TYPE_NONE
+endchoice
+
+choice MCUBOOT_MODE
+	default MCUBOOT_MODE_SWAP_USING_OFFSET
+endchoice
+
+endif # BOARD_CEDAR_SWITCH_3IN4OUT_POWER_REV3_EXT_FLASH_APP

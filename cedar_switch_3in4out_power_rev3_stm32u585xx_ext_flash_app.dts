@@ -1,0 +1,107 @@
+/*
+ * Copyright (c) 2017 Powersoft
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/dts-v1/;
+#include "cedar_switch_3in4out_power_rev3-common.dts"
+
+/ {
+	model = "Сedar_switch_3in4out_power_rev3";
+	compatible = "st,cedar_switch_3in4out_power_rev3";
+
+	chosen {
+		zephyr,flash = &ext_flash;
+		zephyr,flash-controller = &ext_flash_ctrl;
+		zephyr,code-partition = &ext_flash_mem;
+	};
+
+	//prttion linked to slot0_partition: partition@0
+	ext_flash_mem: memory@2000000 {
+		compatible = "zephyr,memory-region";
+		reg = <0x02000000 DT_SIZE_M(4)>;
+		zephyr,memory-region = "EXT_FLASH";
+		zephyr,memory-region-flags = "rx";
+		zephyr,memory-attr = <DT_MEM_ARM_MPU_FLASH>;
+	};
+};
+
+//	ext_psram: memory@70000000 {
+//		compatible = "zephyr,memory-region";
+//		reg = <0x70000000 DT_SIZE_M(4)>;  //4MB
+//		zephyr,memory-region = "PSRAM";
+//		//zephyr,memory-region-flags = "rwx";
+//		zephyr,memory-attr = <DT_MEM_ARM(ATTR_MPU_RAM)>;
+//	};
+
+&flash0 {
+	status = "okay";
+
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		/* Flash has 128KB sector size */
+		boot_partition: partition@0 {
+			label = "mcuboot";
+			reg = <0x00000000 DT_SIZE_K(128)>;
+		};
+	};
+};
+
+
+&ext_flash {
+	status = "okay";
+	// 16 MB QSPI MEMORY Mapped flash
+
+	write-block-size = <1>;
+	erase-block-size = <4096>;
+
+	partitions {
+		slot0_partition: partition@0 {
+			label = "image-0";
+			reg = <0x0 DT_SIZE_M(4)>;
+		};
+
+//		slot1_partition: partition@300000 {
+//			label = "image-1";
+//			reg = <0x300000 DT_SIZE_M(3)>;
+//		};
+
+//		storage_partition: partition@600000 {
+//			label = "storage";
+//			reg = <0x600000 DT_SIZE_M(8)>;
+//		};
+	};
+};
+
+&spi_flash {
+	// 16 MB SPI Flash
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+//Prtition fo filesystem
+		storage_lfs_partition: partition@0 {
+			label = "storage_lfs";
+			reg = <0x00000000 DT_SIZE_M(6)>;
+		};
+//Main firmware
+		slot1_partition: partition@600000 {
+			label = "image-1";
+			reg = <0x00600000 DT_SIZE_M(4)>;
+		};
+//Settings subsystem
+		storage_partition: partition@a00000 {
+			label = "storage_nvs";
+			reg = <0x00A00000 DT_SIZE_M(5)>;
+		};
+//scratch, temprary storage for updating system
+		scratch_partition: partition@f00000 {
+			label = "image-scratch";
+			reg = <0x00F00000 DT_SIZE_K(64)>;
+		};
+	};
+};

@@ -1,0 +1,13 @@
+# Copyright (c) 2017 Powersoft
+# SPDX-License-Identifier: Apache-2.0
+
+config BOARD_CEDAR_SWITCH_3IN4OUT_POWER_REV3
+    select SOC_STM32U585XX
+    select USE_STM32_LL_ICACHE
+
+#if BOARD_CEDAR_SWITCH_3IN4OUT_POWER_REV3
+
+#config TFM_BOARD
+#	default "stm/cedar_switch_3in4out_power_rev3"
+
+#endif

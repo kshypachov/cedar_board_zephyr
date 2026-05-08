@@ -1,0 +1,35 @@
+/*
+ * Copyright (c) 2017 Powersoft
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/dts-v1/;
+#include "cedar_switch_3in4out_power_rev3-common.dts"
+/ {
+	model = "Сedar_switch_3in4out_power_rev3";
+	compatible = "st,cedar_switch_3in4out_power_rev3";
+
+	chosen {
+		zephyr,flash = &flash0;
+		zephyr,flash-controller = &flash;
+	};
+};
+
+&spi_flash {
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		storage_lfs_partition: partition@0 {
+			label = "storage_lfs";
+			reg = <0x00000000 0x00600000>; //6 MB
+		};
+
+		storage_partition: partition@a00000 {
+			label = "storage_nvs";
+			reg = <0x00A00000 0x00600000>; // 6 MB
+		};
+	};
+};

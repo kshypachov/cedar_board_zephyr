@@ -1,0 +1,8 @@
+board:
+  name: cedar_switch_3in4out_power_rev3
+  full_name: STM32U585 cedar_switch_3in4out_power_rev3
+  vendor: st
+  socs:
+    - name: stm32u585xx
+      variants:
+        - name: ext_flash_app

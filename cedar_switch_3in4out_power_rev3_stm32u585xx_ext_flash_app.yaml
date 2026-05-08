@@ -1,0 +1,17 @@
+identifier: cedar_switch_3in4out_power_rev3/stm32u585xx/ext_flash_app
+name: Kshypachov Cedar Switch 3in4out Power
+type: mcu
+arch: arm
+toolchain:
+  - zephyr
+sysbuild: true
+ram: 768
+flash: 2048
+supported:
+  - pwm
+  - i2c
+  - spi
+  - gpio
+  - usb_device
+  - counter
+vendor: st

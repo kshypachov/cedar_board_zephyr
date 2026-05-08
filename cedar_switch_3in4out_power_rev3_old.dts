@@ -1,0 +1,422 @@
+/*
+ * Copyright (c) 2017 Powersoft
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/dts-v1/;
+#include <st/u5/stm32u585Xi.dtsi>
+#include <st/u5/stm32u585ritx-pinctrl.dtsi>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+#include <zephyr/dt-bindings/memory-attr/memory-attr.h>
+#include <zephyr/dt-bindings/memory-attr/memory-attr-arm.h>
+
+/ {
+	model = "Сedar_switch_3in4out_power_rev3";
+	compatible = "st,cedar_switch_3in4out_power_rev3";
+
+	chosen {
+		zephyr,console = &usart1;
+		zephyr,shell-uart = &usart1;
+		zephyr,sram = &sram0;
+		zephyr,flash = &flash0;
+		zephyr,code-partition = &slot0_partition;
+		//zephyr,pm-ext-flash = &qspi_flash;
+	};
+
+	psram_ext: memory@70000000 {
+		compatible = "zephyr,memory-region";
+		reg = <0x70000000 DT_SIZE_M(4)>;
+		zephyr,memory-region = "PSRAM";
+		zephyr,memory-region-flags = "rwx";
+		//zephyr,memory-attr = <(DT_MEM_CACHEABLE)>;
+		zephyr,memory-attr = <(DT_MEM_ARM(ATTR_MPU_RAM))>;
+	};
+
+	flash_ext: memory@90000000 {
+		compatible = "zephyr,memory-region";
+		reg = <0x90000000 DT_SIZE_M(8)>;
+		zephyr,memory-region = "EXTMEM";
+		zephyr,memory-region-flags = "rx";
+		//zephyr,memory-attr = <(DT_MEM_CACHEABLE)>;
+		//zephyr,memory-attr = <DT_MEM_ARM(ATTR_MPU_FLASH)>;
+		//zephyr,memory-attr = <(DT_MEM_ARM(ATTR_MPU_FLASH) | DT_MEM_NON_VOLATILE)>;
+		//zephyr,memory-attr = <( DT_MEM_NON_VOLATILE | DT_MEM_CACHEABLE | DT_MEM_OOO )>;
+		zephyr,memory-attr = <DT_MEM_ARM_MPU_FLASH>;
+	};
+
+	gpio-outputs {
+		compatible = "gpio-leds";
+
+		wifi_reset: wifi_reset {
+			gpios = <&gpioa 8 GPIO_ACTIVE_LOW>;
+			label = "ESP32 RESET";
+		};
+
+		wifi_boot: wifi_boot {
+			gpios = <&gpioc 0 GPIO_ACTIVE_LOW>;
+			label = "ESP32 BOOT";
+		};
+
+		relay_ac1: relay1 {
+			gpios = <&gpioa 5 GPIO_ACTIVE_LOW>;
+			label = "Relay 1";
+		};
+
+		relay_ac2: relay2 {
+			gpios = <&gpioc 4 GPIO_ACTIVE_LOW>;
+			label = "Relay 2";
+		};
+
+		relay_ac3: relay3 {
+			gpios = <&gpioc 5 GPIO_ACTIVE_LOW>;
+			label = "Relay 3";
+		};
+
+		relay_ac4: relay4 {
+			gpios = <&gpiob 2 GPIO_ACTIVE_LOW>;
+			label = "Relay 4";
+		};
+
+	};
+
+	gpio_inputs: gpio-inputs {
+		compatible = "gpio-keys";
+
+		input_ac1: input_ac1 {
+			gpios = <&gpioc 3 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			label = "Input AC 1";
+			zephyr,code = <INPUT_KEY_1>;
+		};
+
+		input_ac2: input_ac2 {
+			gpios = <&gpioa 1 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			label = "Input AC 2";
+			zephyr,code = <INPUT_KEY_2>;
+		};
+
+		input_ac3: input_ac3 {
+			gpios = <&gpioa 2 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			label = "Input AC 3";
+			zephyr,code = <INPUT_KEY_3>;
+		};
+	};
+
+	aliases {
+		relay1 = &relay_ac1;
+		relay2 = &relay_ac2;
+		relay3 = &relay_ac3;
+		relay4 = &relay_ac4;
+		led0 = &relay_ac4;
+		led1 = &relay_ac4;
+	};
+
+//	uart-bridge0 {
+//		compatible = "zephyr,uart-bridge";
+//		peers = <&cdc_acm_uart0 &usart3>;
+//	};
+};
+
+&flash0 {
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		boot_partition: partition@0 {
+			label = "mcuboot";
+			reg = <0x00000000 0x00020000>; /* 128 KB */
+		};
+
+		slot2_partition: partition@20000 {
+			label = "image-2";
+			reg = <0x00020000 0x001E0000>; /* 1920 KB */
+		};
+	};
+};
+
+&usart1 {
+	pinctrl-0 = <&usart1_tx_pa9 &usart1_rx_pa10>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+	status = "okay";
+};
+
+&usart3 {
+	pinctrl-0 = <&usart3_tx_pc10 &usart3_rx_pc11>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+	status = "okay";
+};
+
+&clk_hsi48 {
+	status = "okay";
+};
+
+&clk_hsi {
+	status = "okay";
+};
+
+&clk_lsi {
+	status = "okay";
+};
+
+&clk_lse {
+	clock-frequency = <32768>;
+	status = "disabled";
+};
+
+&clk_hse {
+	clock-frequency = <DT_FREQ_M(25)>;
+	status = "okay";
+};
+
+&clk_msis {
+	status = "okay";
+	msi-range = <4>;
+	msi-pll-mode;
+};
+
+&pll1 {
+	div-m = <1>;
+	mul-n = <80>;
+	div-q = <2>;
+	div-r = <2>;
+	clocks = <&clk_msis>;
+	status = "okay";
+};
+
+&pll2 {
+	status = "okay";
+	clocks = <&clk_msis>;
+	div-m = <1>;
+	mul-n = <50>;
+	div-p = <2>;
+	div-q = <1>;
+	div-r = <2>;
+};
+
+
+
+&rcc {
+	clocks = <&pll1>;
+	clock-frequency = <DT_FREQ_M(160)>;
+	ahb-prescaler = <1>;
+	apb1-prescaler = <1>;
+	apb2-prescaler = <1>;
+	apb3-prescaler = <1>;
+};
+
+&rtc {
+	clocks = <&rcc STM32_SRC_LSE RTC_SEL(1)>;
+	status = "okay";
+};
+
+&rng {
+	status = "okay";
+};
+
+&usart2 {
+	pinctrl-0 = <&usart2_rx_pa3>;
+	pinctrl-names = "default";
+	current-speed = <4800>;
+	status = "okay";
+};
+
+&spi1 {
+	pinctrl-0 = <&spi1_sck_pb3 &spi1_miso_pb4 &spi1_mosi_pb5>;
+	pinctrl-names = "default";
+	status = "okay";
+	cs-gpios = <&gpiod 2 GPIO_ACTIVE_LOW>,
+			   <&gpiob 8 GPIO_ACTIVE_LOW>;
+
+	/* --- SPI NOR Flash w25q128 (128 Mbit = 16 MiB) --- */
+	spi_flash: spi-nor@0 {
+		compatible = "jedec,spi-nor";
+		reg = <0>;
+		status = "okay";
+		label = "SPI_FLASH";
+		spi-max-frequency = <60000000>; // 80 MHz
+//		jedec-id = [ef 40 18];
+		use-fast-read;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+
+			slot1_partition: partition@0 {
+				label = "image-1";
+				reg = <0x00000000 0x001E0000>; /* 1920 KB */
+			};
+
+			scratch_partition: partition@1E0000 {
+				label = "image-scratch";
+				reg = <0x001E0000 0x00040000>; /* 256 KB */
+			};
+
+			storage_lfs_partition: partition@220000 {
+				label = "storage_lfs";
+				reg = <0x00220000 0x00800000>; /*  8 MiB */
+			};
+
+			/* Partition NVS  */
+			storage_partition: partition@A00000 {
+				label = "storage_nvs";
+				reg = <0x00A00000 0x00600000>; /* 6 MiB */
+			};
+		};
+	};
+
+	/* --- FRAM Memory --- */
+	fram0: fram@1 {
+		compatible = "fujitsu,mb85rsxx";
+		reg = <1>;
+		spi-max-frequency = <80000000>;
+		size = <8192>;
+		status = "okay";
+	};
+};
+
+&spi2 {
+	status = "okay";
+	cs-gpios = <&gpioc 6 GPIO_ACTIVE_LOW>, <&gpiob 12 GPIO_ACTIVE_LOW>;
+	pinctrl-0 = <&spi2_sck_pb13 &spi2_miso_pb14 &spi2_mosi_pb15>;
+	pinctrl-names = "default";
+
+	w5500@0 {
+		compatible = "wiznet,w5500";
+		reg = <0>;
+		label = "ETH_W5500";
+		spi-max-frequency = <20000000>;
+		reset-gpios = <&gpioc 7 GPIO_ACTIVE_LOW>;
+		int-gpios = <&gpioa 15 GPIO_ACTIVE_LOW>;
+
+		spi-cpol;
+		spi-cpha;
+	};
+
+//	esp_wifi@1 {
+//		compatible = "espressif,esp-hosted";
+//		reg = <1>;
+//		label = "ESP_WIFI";
+//		spi-max-frequency = <50000000>;
+//
+//		spi-cpol;
+//		spi-cpha;
+//
+//		reset-gpios = <&gpioa 8 GPIO_ACTIVE_LOW>;
+//		dataready-gpios = <&gpioc 9 GPIO_ACTIVE_HIGH>;
+//		handshake-gpios = <&gpioc 13 GPIO_ACTIVE_HIGH>;
+//	};
+};
+
+&octospi1 {
+	status = "okay";
+	pinctrl-0 = <&octospim_p1_clk_pb10 &octospim_p1_ncs_pa4 &octospim_p1_io0_pb1 &octospim_p1_io1_pb0 &octospim_p1_io2_pa7 &octospim_p1_io3_pa6>;
+	pinctrl-names = "default";
+
+	clk-port = <1>;               /*  CLK  Port1 */
+	ncs-port = <1>;               /*  NCS  Port1 */
+	//dqs-port = <0>;
+	io-low-port = "IOPORT_1_LOW"; /* IO0..3  Port1 */
+	io-high-port = "IOPORT_NONE";
+
+	/* External Flash */
+	qspi_flash: ospi-nor-flash@0 {
+		compatible = "st,stm32-ospi-nor";
+		reg = <0>;
+
+		size = <DT_SIZE_M(128)>;
+
+		spi-bus-width = <4>;                 /* OSPI_QUAD_MODE */
+		data-rate = <1>;                     /* OSPI_STR_TRANSFER */
+		ospi-max-frequency = <DT_FREQ_M(80)>;
+
+		status = "okay";
+		label = "QSPI_FLASH";
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			slot0_partition: partition@0 {
+				label = "image-0";
+				reg = <0x00000000 0x001E0000>; /* 1920 KB */
+			};
+
+			qspi_storage_partition: partition@1E0000 {
+				label = "qspi_storage";
+				reg = <0x001E0000 0x00F90000>;
+			};
+		};
+	};
+};
+
+
+&octospi2 {
+	status = "okay";
+	pinctrl-0 = <&octospim_p2_ncs_pa0>;
+	pinctrl-names = "default";
+
+	clk-port = <1>;
+	ncs-port = <2>;
+	io-low-port = "IOPORT_1_LOW"; /* IO0..3  Port1 */
+	io-high-port = "IOPORT_NONE";
+
+	psram0: psram@0 {
+
+		compatible = "st,stm32-ospi-psram-v2";
+		reg = <0>;
+		size = <DT_SIZE_M(4)>;
+		max-frequency = <DT_FREQ_M(80)>;
+		//cs-high-time-cycles = <15>;
+		status = "okay";
+	};
+};
+
+&i2c1 {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2c1_scl_pb6 &i2c1_sda_pb7>;
+	clock-frequency = <I2C_BITRATE_FAST>;
+
+	eeprom@56 {
+		compatible = "st,m24m01", "st,m24xxx", "atmel,at24";
+		reg = <0x56>;
+		size = <DT_SIZE_K(128)>;
+		pagesize = <256>;
+		address-width = <16>;
+		timeout = <5>;
+	};
+
+	eeprom_id: eeprom@50 {
+		compatible = "atmel,at24";
+		reg = <0x50>;
+		size = <256>;
+		pagesize = <8>;
+		address-width = <8>;
+		timeout = <5>;
+	};
+};
+
+zephyr_udc0: &usbotg_fs {
+	pinctrl-0 = <&usb_otg_fs_dm_pa11 &usb_otg_fs_dp_pa12>;
+	pinctrl-names = "default";
+	status = "okay";
+	clocks = <&rcc STM32_CLOCK(AHB2, 14)>,
+			 <&rcc STM32_SRC_HSI48 ICKLK_SEL(0)>;
+
+	cdc_acm_uart0: cdc_acm_uart0 {
+		compatible = "zephyr,cdc-acm-uart";
+		label = "Zephyr USB CDC-ACM uart0";
+	};
+
+	cdc_acm_esp: cdc_acm_esp {
+		compatible = "zephyr,cdc-acm-uart";
+		label = "ESP32 Bridge";
+	};
+};
