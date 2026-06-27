@@ -289,7 +289,7 @@
 
 	clk-port = <1>;               /*  CLK  Port1 */
 	ncs-port = <1>;               /*  NCS  Port1 */
-	//dqs-port = <0>;
+	dqs-port = <0>;
 	io-low-port = "IOPORT_1_LOW"; /* IO0..3  Port1 */
 	io-high-port = "IOPORT_NONE";
 
@@ -323,26 +323,33 @@
 };
 
 
-//&octospi2 {
-//	status = "okay";
-//	pinctrl-0 = <&octospim_p2_ncs_pa0>;
-//	pinctrl-names = "default";
-//
-//	clk-port = <1>;
-//	ncs-port = <2>;
-//	io-low-port = "IOPORT_1_LOW"; /* IO0..3  Port1 */
-//	io-high-port = "IOPORT_NONE";
-//
-//	psram0: psram@0 {
-//
-//		compatible = "st,stm32-ospi-psram-v2";
-//		reg = <0>;
-//		size = <DT_SIZE_M(4)>; // 4 MB
-//		max-frequency = <DT_FREQ_M(80)>;
-//		//cs-high-time-cycles = <15>;
-//		status = "okay";
-//	};
-//};
+&octospi2 {
+	compatible = "st,stm32-ospi-controller";
+	pinctrl-0 = <&octospim_p2_ncs_pa0>;
+	pinctrl-names = "default";
+	clock-frequency = <DT_FREQ_M(80)>;
+	/* IO[3:0] and CLK are shared with OCTOSPI1 via OSPIM Port 1 */
+	st,clk-port     = <1>;
+	st,ncs-port     = <2>;
+	st,dqs-port 	= <0>;
+	st,io-low-port  = "IOPORT_1_LOW";
+	st,io-high-port = "IOPORT_NONE";
+	status = "okay";
+
+	psram0: psram@0 {
+		compatible = "mspi-qspi-psram", "st,psram-device";
+		reg = <0>;
+		size = <DT_SIZE_M(32)>;          /* 32 Mbit = 4 MB */
+		chip-variant = "ESP64H";
+		mspi-max-frequency = <DT_FREQ_M(80)>;
+		mspi-io-mode = "MSPI_IO_MODE_QUAD";
+		mspi-data-rate = "MSPI_DATA_RATE_SINGLE";
+		mspi-hardware-ce-num = <0>;
+		xip-config = <1 0 0 0>;
+		st,timing-config = <1>;
+		status = "okay";
+	};
+};
 
 &i2c1 {
 	status = "okay";
