@@ -25,15 +25,16 @@
 		zephyr,memory-region-flags = "rx";
 		zephyr,memory-attr = <DT_MEM_ARM_MPU_FLASH>;
 	};
+
+	ext_psram: memory@70000000 {
+		compatible = "zephyr,memory-region";
+		reg = <0x70000000 DT_SIZE_M(8)>;
+		zephyr,memory-region = "PSRAM";
+		zephyr,memory-region-flags = "rwx";
+		zephyr,memory-attr = <DT_MEM_ARM_MPU_RAM>;
+	};
 };
 
-//	ext_psram: memory@70000000 {
-//		compatible = "zephyr,memory-region";
-//		reg = <0x70000000 DT_SIZE_M(4)>;  //4MB
-//		zephyr,memory-region = "PSRAM";
-//		//zephyr,memory-region-flags = "rwx";
-//		zephyr,memory-attr = <DT_MEM_ARM(ATTR_MPU_RAM)>;
-//	};
 
 &flash0 {
 	status = "okay";
